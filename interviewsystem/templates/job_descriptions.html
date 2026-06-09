@@ -1,0 +1,73 @@
+{% extends 'dashboardbase.html' %}
+{% block dashboard_content %}
+<div class="dashboard-grid" style="grid-template-columns: 2fr 1fr; margin-top: 30px;">
+    <!-- Left Column: Existing Job Descriptions -->
+    <div style="display: flex; flex-direction: column; gap: 30px;">
+        <div class="glass-card">
+            <div class="card-header">
+                <div class="card-title">Checked Job Descriptions</div>
+                <div class="card-action">Filter</div>
+            </div>
+            <div class="list-group">
+                {% for job in jobs %}
+                <div class="list-item" style="padding: 20px;">
+                    <div class="item-icon" style="background: rgba(139,92,246,0.1); color: var(--primary);">{% if job.is_file %}📄{% else %}💼{% endif %}</div>
+                    <div class="item-content" style="flex: 1;">
+                        <div class="item-title">{{ job.title }} - {{ job.company }}</div>
+                        <div class="item-subtitle">Added on {{ job.created_at|date:"M d, Y" }} • {% if job.is_file %}Document{% else %}Text Format{% endif %}</div>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        {% if job.is_file %}
+                        <a href="{{ job.file.url }}" target="_blank" class="btn-outline" style="padding: 8px 15px; border-radius: 8px; font-size: 0.85rem;">Download</a>
+                        {% else %}
+                        <button class="btn-outline" style="padding: 8px 15px; border-radius: 8px; font-size: 0.85rem;">View</button>
+                        {% endif %}
+                        <button class="btn-outline" style="padding: 8px 15px; border-radius: 8px; font-size: 0.85rem; color: #ef4444; border-color: #fca5a5;">Delete</button>
+                    </div>
+                </div>
+                {% empty %}
+                <p style="color: var(--subtext);">No job descriptions saved yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Column: Add New -->
+    <div style="display: flex; flex-direction: column; gap: 30px;">
+        <div class="glass-card">
+            <div class="card-header">
+                <div class="card-title">Check New Job Description</div>
+            </div>
+            
+            <form method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 15px;">
+                {% csrf_token %}
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem;">Job Title</label>
+                    <input type="text" name="title" required placeholder="e.g. Frontend Developer" style="padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255,255,255,0.5); width: 100%; outline: none; font-family: 'Inter';">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem;">Company</label>
+                    <input type="text" name="company" required placeholder="e.g. TechCorp Inc." style="padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255,255,255,0.5); width: 100%; outline: none; font-family: 'Inter';">
+                </div>
+                
+                <hr style="border: none; border-top: 1px solid var(--border); margin: 10px 0;">
+                
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem;">Paste Description</label>
+                    <textarea name="description" rows="4" placeholder="Paste the job description text here..." style="padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255,255,255,0.5); width: 100%; outline: none; font-family: 'Inter'; resize: vertical;"></textarea>
+                </div>
+                <button type="submit" name="add_text" class="btn-primary" style="margin-top: 5px;">Save Text</button>
+                
+                <div style="text-align: center; margin: 10px 0; color: var(--subtext); font-size: 0.9rem; font-weight: 600;">OR</div>
+                
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem;">Upload Document</label>
+                    <input type="file" name="job_file" accept=".pdf,.docx" style="margin-bottom: 10px;">
+                </div>
+                
+                <button type="submit" name="upload_file" class="btn-primary" style="margin-top: 5px;">Upload Document</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'dashboardbase.html' %}
+{% block dashboard_content %}
+<div class="dashboard-grid" style="grid-template-columns: 1fr; margin-top: 30px;">
+    <div class="glass-card">
+        <div class="card-header">
+            <div class="card-title">Scheduled Interviews</div>
+            <button class="btn-primary" style="padding: 8px 20px; font-size: 0.9rem;">Practice with AI</button>
+        </div>
+        <div class="list-group" style="margin-bottom: 40px;">
+            {% for interview in upcoming %}
+            <div class="list-item" style="padding: 25px; border-left: 4px solid var(--primary);">
+                <div class="item-icon" style="width: 70px; height: 70px; background: rgba(139,92,246,0.1); color: var(--primary); font-size: 1.5rem; flex-direction: column; line-height: 1.2;">
+                    <span style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase;">{{ interview.date_time|date:"M" }}</span>
+                    <span style="font-size: 1.5rem; font-weight: 800;">{{ interview.date_time|date:"d" }}</span>
+                </div>
+                <div class="item-content" style="flex: 1;">
+                    <div class="item-title" style="font-size: 1.2rem;">{{ interview.title }}</div>
+                    <div class="item-subtitle" style="margin-bottom: 5px;">{{ interview.company }}</div>
+                    <div style="display: flex; gap: 15px; font-size: 0.9rem; color: var(--subtext);">
+                        <span>🕒 {{ interview.date_time|date:"P" }}</span>
+                        <span>📍 {{ interview.platform }}</span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn-outline" style="padding: 10px 20px; font-size: 0.95rem; border-radius: 12px;">Reschedule</button>
+                    {% if interview.link %}
+                    <a href="{{ interview.link }}" target="_blank" class="btn-primary" style="padding: 10px 20px; font-size: 0.95rem; border-radius: 12px; text-decoration: none;">Join Link</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p style="color: var(--subtext);">No upcoming interviews.</p>
+            {% endfor %}
+        </div>
+
+        <div class="card-header">
+            <div class="card-title">Past Interviews</div>
+        </div>
+        <div class="list-group">
+            {% for interview in past %}
+            <div class="list-item" style="padding: 20px; opacity: 0.7;">
+                <div class="item-icon" style="width: 60px; height: 60px; background: rgba(0,0,0,0.05); color: var(--subtext); font-size: 1.2rem; flex-direction: column; line-height: 1.2;">
+                    <span style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase;">{{ interview.date_time|date:"M" }}</span>
+                    <span style="font-size: 1.2rem; font-weight: 800;">{{ interview.date_time|date:"d" }}</span>
+                </div>
+                <div class="item-content" style="flex: 1;">
+                    <div class="item-title" style="font-size: 1.1rem; text-decoration: line-through;">{{ interview.title }}</div>
+                    <div class="item-subtitle">{{ interview.company }}</div>
+                </div>
+                <div class="item-status" style="background: #F1F5F9; color: #475569;">{{ interview.status }}</div>
+            </div>
+            {% empty %}
+            <p style="color: var(--subtext);">No past interviews.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

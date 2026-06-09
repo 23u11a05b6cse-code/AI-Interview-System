@@ -1,0 +1,70 @@
+{% extends 'dashboardbase.html' %}
+{% block dashboard_content %}
+<div class="stats-row">
+    <div class="stat-card">
+        <div class="stat-icon">📈</div>
+        <div class="stat-value">{{ profile.profile_completeness }}%</div>
+        <div class="stat-label">Profile Completeness</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">🎯</div>
+        <div class="stat-value">{{ matches_count }}</div>
+        <div class="stat-label">Total AI Matches</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">📄</div>
+        <div class="stat-value">{{ resumes_count }}</div>
+        <div class="stat-label">Uploaded Resumes</div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Left Column -->
+    <div style="display: flex; flex-direction: column; gap: 30px;">
+        <div class="glass-card">
+            <div class="card-header">
+                <div class="card-title">Top Job Matches</div>
+                <a href="{% url 'matches' %}" class="card-action">View All</a>
+            </div>
+            <div class="list-group">
+                {% for match in top_matches %}
+                <div class="list-item">
+                    <div class="item-icon">💻</div>
+                    <div class="item-content" style="flex: 1;">
+                        <div class="item-title">{{ match.job.title }}</div>
+                        <div class="item-subtitle">{{ match.job.company }}</div>
+                    </div>
+                    <div class="item-status {% if match.match_percentage > 90 %}status-green{% else %}status-yellow{% endif %}">{{ match.match_percentage }}% Match</div>
+                </div>
+                {% empty %}
+                <div style="text-align: center; color: var(--subtext); padding: 20px;">No matches generated yet. Upload a resume to get started!</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column -->
+    <div style="display: flex; flex-direction: column; gap: 30px;">
+        <div class="glass-card">
+            <div class="card-header">
+                <div class="card-title">Upcoming Interviews</div>
+            </div>
+            <div class="list-group" style="gap: 20px;">
+                {% for interview in upcoming_interviews %}
+                <div style="background: rgba(255,255,255,0.4); padding: 15px; border-radius: 16px; border: 1px solid var(--border);">
+                    <div style="font-weight: 600;">{{ interview.title }}</div>
+                    <div style="font-size: 0.9rem; color: var(--subtext);">{{ interview.date_time|date:"M d, Y P" }}</div>
+                </div>
+                {% empty %}
+                <div style="background: rgba(255,255,255,0.4); padding: 20px; border-radius: 16px; border: 1px dashed var(--primary); text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">📅</div>
+                    <div style="font-weight: 600; margin-bottom: 5px;">No upcoming interviews</div>
+                    <div style="font-size: 0.9rem; color: var(--subtext); margin-bottom: 15px;">Keep applying to your matches!</div>
+                    <a href="{% url 'matches' %}" class="btn-primary" style="padding: 10px 20px; font-size: 0.9rem; text-decoration: none; display: inline-block;">Browse Matches</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

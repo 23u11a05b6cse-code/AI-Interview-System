@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Include Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Include GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+<style>
+    /* CSS Variables */
+    :root {
+        --primary: #EF4444; /* Red for admin */
+        --secondary: #F87171;
+        --light-red: #FEE2E2;
+        --bg: #F8F7FF;
+        --text: #111827;
+        --subtext: #6B7280;
+        --border: rgba(239, 68, 68, 0.15);
+        --glass-bg: rgba(255, 255, 255, 0.9);
+        --glass-blur: blur(16px);
+        --shadow: 0 10px 40px rgba(239, 68, 68, 0.08);
+        --radius: 24px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: linear-gradient(180deg, var(--bg) 0%, #FEE2E2 50%, #FEF2F2 100%); background-attachment: fixed; color: var(--text); overflow-x: hidden; width: 100vw; min-height: 100vh; }
+    a { text-decoration: none; color: inherit; }
+
+    /* Utility */
+    .container { width: 100%; max-width: 100%; margin: 0 auto; padding: 0 3%; }
+    .glass { background: var(--glass-bg); backdrop-filter: var(--glass-blur); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .btn { display: inline-block; padding: 12px 28px; border-radius: 50px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; border: none; box-shadow: 0 4px 15px rgba(239,68,68,0.3); }
+    .btn-primary:hover { box-shadow: 0 6px 20px rgba(239,68,68,0.5); transform: translateY(-2px); }
+    .text-gradient { background: linear-gradient(135deg, var(--primary), #B91C1C); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+</style>
+
+<section class="section" style="padding-top: 140px; padding-bottom: 80px; min-height: 100vh; display: flex; align-items: center; justify-content: center;">
+    <div class="container" style="max-width: 500px;">
+        <div class="glass" style="padding: 50px; border-radius: var(--radius); text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 20px;">🛡️</div>
+            <h1 class="hero-title" style="font-size: 2.5rem; margin-bottom: 10px;">Admin <span class="text-gradient">Portal</span></h1>
+            <p class="section-subtitle" style="margin-bottom: 30px;">Login to access the admin dashboard.</p>
+            
+            <form method="POST" action="{% url 'admin_login' %}" style="display: flex; flex-direction: column; gap: 20px;">
+                {% csrf_token %}
+                <input type="text" name="username" placeholder="Admin Username" required style="padding: 16px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255,255,255,0.7); font-family: 'Inter'; font-size: 1rem; width: 100%; outline: none;">
+                <input type="password" name="password" placeholder="Password" required style="padding: 16px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255,255,255,0.7); font-family: 'Inter'; font-size: 1rem; width: 100%; outline: none;">
+                
+                {% if error %}
+                <div style="color: #ef4444; font-size: 0.9rem; text-align: left;">{{ error }}</div>
+                {% endif %}
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 18px; font-size: 1.1rem; margin-top: 10px; border-radius: 12px;">Admin Login</button>
+            </form>
+            
+            <div style="margin-top: 30px; color: var(--subtext); font-size: 1rem;">
+                Not an admin? <a href="{% url 'login' %}" style="color: #8B5CF6; font-weight: 700;">User Login</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'dashboardbase.html' %}
+{% block dashboard_content %}
+<div class="dashboard-grid" style="grid-template-columns: 2fr 1fr; margin-top: 30px;">
+    <div style="display: flex; flex-direction: column; gap: 30px;">
+        <div class="glass-card">
+            <div class="card-header">
+                <div class="card-title">My Resumes</div>
+            </div>
+            <div class="list-group">
+                {% for resume in resumes %}
+                <div class="list-item" style="padding: 20px;">
+                    <div class="item-icon" style="background: #EFF6FF; color: #3B82F6;">📄</div>
+                    <div class="item-content" style="flex: 1;">
+                        <div class="item-title">{{ resume.filename }}</div>
+                        <div class="item-subtitle">Uploaded on {{ resume.uploaded_at|date:"M d, Y" }} • {{ resume.file_size_mb }} MB</div>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <a href="{{ resume.file.url }}" target="_blank" class="btn-outline" style="padding: 8px 15px; border-radius: 8px; font-size: 0.85rem;">View</a>
+                        <form method="POST" style="margin: 0;">
+                            {% csrf_token %}
+                            <input type="hidden" name="resume_id" value="{{ resume.id }}">
+                            <button type="submit" name="delete_resume" class="btn-outline" style="padding: 8px 15px; border-radius: 8px; font-size: 0.85rem; color: #ef4444; border-color: #fca5a5;">Delete</button>
+                        </form>
+                    </div>
+                </div>
+                {% empty %}
+                <p style="color: var(--subtext);">No resumes uploaded yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 30px;">
+        <div class="glass-card">
+            <div class="card-header">
+                <div class="card-title">Upload New Resume</div>
+            </div>
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="file" name="resume_file" accept=".pdf,.docx" required style="margin-bottom: 20px;">
+                <button type="submit" name="upload_resume" class="btn-primary" style="width: 100%;">Upload Resume</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

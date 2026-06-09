@@ -1,0 +1,63 @@
+{% extends 'dashboardbase.html' %}
+{% block dashboard_content %}
+<div class="dashboard-grid" style="grid-template-columns: 1fr; margin-top: 30px;">
+    <div class="glass-card">
+        <div class="card-header">
+            <div class="card-title">Recommended Jobs</div>
+            <div class="card-action">Filter</div>
+        </div>
+        <div class="list-group">
+            {% for match in matches %}
+            <div class="list-item" style="padding: 25px; flex-direction: column; align-items: stretch; gap: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div style="display: flex; gap: 15px;">
+                        <div class="item-icon" style="width: 60px; height: 60px; font-size: 2rem;">💻</div>
+                        <div class="item-content" style="flex: 1;">
+                            <div class="item-title" style="font-size: 1.2rem;">{{ match.job.title }}</div>
+                            <div class="item-subtitle" style="margin-bottom: 10px;">{{ match.job.company }}</div>
+                            {% if match.matched_skills %}
+                            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                                <span style="background: rgba(139,92,246,0.1); color: var(--primary); padding: 5px 12px; border-radius: 5px; font-size: 0.8rem; font-weight: 600;">Matched: {{ match.matched_skills }}</span>
+                            </div>
+                            {% endif %}
+                            {% if match.missing_skills %}
+                            <div style="display: flex; gap: 10px; margin-top: 5px;">
+                                <span style="background: rgba(239,68,68,0.1); color: #ef4444; padding: 5px 12px; border-radius: 5px; font-size: 0.8rem; font-weight: 600;">Missing: {{ match.missing_skills }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 15px;">
+                        <div class="item-status {% if match.match_percentage > 90 %}status-green{% else %}status-yellow{% endif %}" style="font-size: 1rem;">{{ match.match_percentage }}% Match</div>
+                        {% if match.status == 'Applied' %}
+                        <button disabled style="padding: 10px 20px; font-size: 0.9rem; background: #10B981; color: white; border: none; border-radius: 50px; font-weight: 600; opacity: 0.8; cursor: not-allowed;">Applied ✅</button>
+                        {% else %}
+                        <form method="POST" action="{% url 'apply_job' match.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-primary" style="padding: 10px 20px; font-size: 0.9rem; cursor: pointer;">Apply Now</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% if match.ai_feedback %}
+                <div style="background: rgba(255,255,255,0.4); padding: 20px; border-radius: 12px; border-left: 4px solid var(--primary);">
+                    <div style="font-weight: 700; margin-bottom: 8px;">🤖 AI Feedback</div>
+                    <p style="color: var(--text); font-size: 0.95rem; line-height: 1.5;">{{ match.ai_feedback }}</p>
+                </div>
+                {% endif %}
+                
+                {% if match.interview_prep_tips %}
+                <div style="background: rgba(255,255,255,0.4); padding: 20px; border-radius: 12px; border-left: 4px solid var(--secondary);">
+                    <div style="font-weight: 700; margin-bottom: 8px;">🎯 Interview Prep Tips</div>
+                    <div style="color: var(--text); font-size: 0.95rem; line-height: 1.6; white-space: pre-line; margin-top: 10px;">{{ match.interview_prep_tips|default:"" }}</div>
+                </div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p style="color: var(--subtext);">No AI matches yet. Make sure you have uploaded a resume and there are job descriptions in the system!</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

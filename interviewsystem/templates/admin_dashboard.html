@@ -1,0 +1,260 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - AI Job Recommender</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #EF4444; /* Admin Red */
+            --secondary: #F87171;
+            --light-bg: #FEE2E2;
+            --bg: #F3F4F6;
+            --text: #1F2937;
+            --subtext: #6B7280;
+            --border: rgba(255, 255, 255, 0.6);
+            --radius: 30px;
+            --shadow-outer: 10px 10px 20px #D1D5DB, -10px -10px 20px #ffffff;
+            --shadow-inner: inset 6px 6px 12px #D1D5DB, inset -6px -6px 12px #ffffff;
+            --shadow-hover: 15px 15px 30px #D1D5DB, -15px -15px 30px #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; perspective: 1000px; }
+        a { text-decoration: none; color: inherit; }
+        
+        /* Sidebar */
+        .sidebar { width: 300px; background: rgba(243, 244, 246, 0.8); backdrop-filter: blur(20px); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 40px 30px; box-shadow: 5px 0 20px rgba(0,0,0,0.05); z-index: 10; border-top-right-radius: 40px; border-bottom-right-radius: 40px; margin: 20px 0; height: calc(100vh - 40px); }
+        .sidebar-logo { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.5rem; margin-bottom: 50px; padding-left: 10px; color: var(--primary); text-shadow: 2px 2px 4px rgba(239, 68, 68, 0.2); }
+        .nav-item { padding: 16px 24px; border-radius: 20px; font-weight: 700; color: var(--subtext); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer; margin-bottom: 15px; display: flex; align-items: center; gap: 15px; box-shadow: var(--shadow-outer); background: #F3F4F6; border: 2px solid transparent; }
+        .nav-item.active, .nav-item:hover { color: var(--primary); box-shadow: var(--shadow-inner); transform: translateY(2px); border-color: rgba(255,255,255,0.8); }
+        .logout-btn { margin-top: auto; padding: 16px 24px; border-radius: 20px; font-weight: 700; color: #ef4444; background: #F3F4F6; box-shadow: var(--shadow-outer); display: flex; align-items: center; gap: 15px; transition: all 0.3s; }
+        .logout-btn:hover { box-shadow: var(--shadow-inner); transform: translateY(2px); }
+        
+        /* Main */
+        .main-content { flex: 1; padding: 40px 60px; overflow-y: auto; background: var(--bg); }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 50px; }
+        .header h1 { font-size: 2.5rem; font-weight: 800; text-shadow: 2px 2px 4px rgba(0,0,0,0.1); }
+        
+        .section-card { background: #F3F4F6; border-radius: var(--radius); padding: 40px; margin-bottom: 40px; border: 2px solid rgba(255,255,255,0.8); box-shadow: var(--shadow-outer); transition: all 0.4s ease; transform-style: preserve-3d; }
+        .section-card:hover { transform: translateY(-5px) rotateX(2deg); box-shadow: var(--shadow-hover); }
+        .section-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 30px; color: var(--text); border-bottom: 3px solid rgba(255,255,255,0.6); padding-bottom: 15px; text-shadow: 1px 1px 2px rgba(0,0,0,0.05); }
+        
+        /* Form */
+        .form-group { margin-bottom: 25px; }
+        .form-group label { display: block; font-weight: 700; margin-bottom: 10px; color: var(--text); font-size: 0.95rem; }
+        .form-control { width: 100%; padding: 16px; border: none; border-radius: 18px; font-family: 'Inter'; background: #F3F4F6; box-shadow: var(--shadow-inner); color: var(--text); outline: none; transition: all 0.3s; font-size: 1rem; }
+        .form-control:focus { box-shadow: inset 8px 8px 16px #D1D5DB, inset -8px -8px 16px #ffffff, 0 0 0 3px rgba(239, 68, 68, 0.2); }
+        .btn-primary { background: linear-gradient(145deg, #FF6B6B, #E53E3E); color: white; padding: 16px 32px; border: none; border-radius: 50px; font-weight: 800; cursor: pointer; transition: all 0.3s; box-shadow: 6px 6px 12px rgba(239, 68, 68, 0.3), -6px -6px 12px rgba(255, 255, 255, 0.8); font-size: 1.1rem; user-select: none; -webkit-user-select: none; }
+        .btn-primary:hover { transform: scale(1.02); box-shadow: 8px 8px 16px rgba(239, 68, 68, 0.4), -8px -8px 16px rgba(255, 255, 255, 0.9); }
+        .btn-primary:active { box-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.2), inset -4px -4px 8px rgba(255, 255, 255, 0.2); transform: scale(1.0); }
+        
+        /* Table */
+        table { width: 100%; border-collapse: separate; border-spacing: 0 15px; }
+        th, td { padding: 18px 24px; text-align: left; }
+        th { font-weight: 800; color: var(--subtext); font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; }
+        tbody tr { background: #F3F4F6; box-shadow: var(--shadow-outer); border-radius: 20px; transition: all 0.3s; }
+        tbody tr:hover { transform: scale(1.02); box-shadow: var(--shadow-hover); }
+        tbody td:first-child { border-top-left-radius: 20px; border-bottom-left-radius: 20px; }
+        tbody td:last-child { border-top-right-radius: 20px; border-bottom-right-radius: 20px; }
+        
+        .badge { padding: 8px 16px; border-radius: 50px; font-size: 0.85rem; font-weight: 700; box-shadow: inset 2px 2px 5px rgba(0,0,0,0.1), inset -2px -2px 5px rgba(255,255,255,0.8); }
+        .badge-green { background: #DCFCE7; color: #166534; }
+        .badge-yellow { background: #FEF9C3; color: #854D0E; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            🛡️ Admin Portal
+        </div>
+        <div class="nav-item active" onclick="switchTab('upload-jd')">📄 Upload JDs</div>
+        <div class="nav-item" onclick="switchTab('manage-users')">👥 Manage Users</div>
+        <div class="nav-item" onclick="switchTab('manage-apps')">📋 Applications</div>
+        
+        <a href="{% url 'logout' %}" class="logout-btn">🚪 Logout</a>
+    </aside>
+
+    <main class="main-content">
+        <header class="header">
+            <h1>Dashboard Overview</h1>
+            <div style="background: #F3F4F6; padding: 12px 24px; border-radius: 50px; font-weight: 700; box-shadow: var(--shadow-outer); border: 2px solid rgba(255,255,255,0.8); color: var(--primary); transition: all 0.3s; cursor: default;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='var(--shadow-hover)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='var(--shadow-outer)'">
+                🛡️ Logged in as: Super Admin
+            </div>
+        </header>
+
+        <!-- Messages -->
+        {% if messages %}
+        <div style="margin-bottom: 20px;">
+            {% for message in messages %}
+            <div style="padding: 15px; border-radius: 12px; margin-bottom: 10px; font-weight: 600; box-shadow: var(--shadow-outer); {% if message.tags == 'success' %}background: #D1FAE5; color: #065F46; border: 2px solid #34D399;{% elif message.tags == 'error' %}background: #FEE2E2; color: #991B1B; border: 2px solid #F87171;{% else %}background: #DBEAFE; color: #1E40AF; border: 2px solid #60A5FA;{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Upload JD Tab -->
+        <div id="upload-jd" class="tab-content">
+            <div class="section-card">
+                <h2 class="section-title">Upload New Job Description</h2>
+                <form id="uploadForm" method="POST" enctype="multipart/form-data" action="{% url 'admin_dashboard' %}">
+                    {% csrf_token %}
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-group">
+                            <label>Job Title</label>
+                            <input type="text" name="title" class="form-control" placeholder="e.g. Frontend Developer">
+                        </div>
+                        <div class="form-group">
+                            <label>Company Name</label>
+                            <input type="text" name="company" class="form-control" placeholder="e.g. Tech Corp">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description (Text format)</label>
+                        <textarea name="description" class="form-control" rows="5" placeholder="Paste full job description here..."></textarea>
+                    </div>
+                    <div class="form-group" style="text-align: center; margin: 10px 0;">
+                        <span style="color: var(--subtext); font-weight: 600;">OR</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Upload JD File (.pdf, .docx)</label>
+                        <input type="file" name="job_file" class="form-control" accept=".pdf,.docx">
+                    </div>
+                    <div class="form-group" style="text-align: center; margin: 10px 0;">
+                        <span style="color: var(--subtext); font-weight: 600;">OR BULK UPLOAD</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Upload Multiple JDs (.txt)</label>
+                        <input type="file" name="bulk_job_file" class="form-control" accept=".txt">
+                        <p style="font-size: 0.8rem; color: var(--subtext); margin-top: 5px;">Format: Split by "===", fields "Role:", "Company:", "Description:", "Required Skills:"</p>
+                    </div>
+                    <button type="submit" id="submitBtn" class="btn-primary" style="margin-top: 10px;">Post Job Description(s)</button>
+                </form>
+
+                <script>
+                    document.getElementById('uploadForm').addEventListener('submit', function() {
+                        var btn = document.getElementById('submitBtn');
+                        btn.innerHTML = 'Processing AI Matches... Please wait ⏳';
+                        btn.style.pointerEvents = 'none';
+                        btn.style.opacity = '0.8';
+                    });
+                </script>
+            </div>
+            
+            <div class="section-card">
+                <h2 class="section-title">Recent Job Descriptions</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Company</th>
+                            <th>Created On</th>
+                            <th>Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for jd in job_descriptions|slice:":5" %}
+                        <tr>
+                            <td style="font-weight: 600;">{{ jd.title }}</td>
+                            <td>{{ jd.company }}</td>
+                            <td>{{ jd.created_at|date:"M d, Y" }}</td>
+                            <td>
+                                {% if jd.is_file %}
+                                    <span class="badge" style="background: #E0E7FF; color: #3730A3;">File</span>
+                                {% else %}
+                                    <span class="badge" style="background: #F3E8FF; color: #6B21A8;">Text</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4">No job descriptions added yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Manage Users Tab -->
+        <div id="manage-users" class="tab-content" style="display: none;">
+            <div class="section-card">
+                <h2 class="section-title">Registered Users</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Email / Username</th>
+                            <th>Date Joined</th>
+                            <th>Admin Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td>#{{ u.id }}</td>
+                            <td style="font-weight: 600;">{{ u.username }}</td>
+                            <td>{{ u.date_joined|date:"M d, Y" }}</td>
+                            <td>
+                                {% if u.is_superuser %}
+                                <span class="badge badge-green">Superuser</span>
+                                {% else %}
+                                <span class="badge" style="background: #F1F5F9; color: #475569;">Standard</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Manage Applications Tab -->
+        <div id="manage-apps" class="tab-content" style="display: none;">
+            <div class="section-card">
+                <h2 class="section-title">Active Job Applications</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Job Role</th>
+                            <th>Match %</th>
+                            <th>Applied On</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                        <tr>
+                            <td style="font-weight: 600;">{{ app.user.username }}</td>
+                            <td>{{ app.job.title }} at {{ app.job.company }}</td>
+                            <td>
+                                <span class="badge {% if app.match_percentage > 80 %}badge-green{% else %}badge-yellow{% endif %}">
+                                    {{ app.match_percentage }}% Match
+                                </span>
+                            </td>
+                            <td>{{ app.created_at|date:"M d, Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4">No applications found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function switchTab(tabId) {
+            // Hide all
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            // Remove active classes
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            
+            // Show selected
+            document.getElementById(tabId).style.display = 'block';
+            event.currentTarget.classList.add('active');
+        }
+    </script>
+</body>
+</html>
